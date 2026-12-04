@@ -159,32 +159,141 @@ GROUP BY bill.bill_id;
 
 
 /*
--- Test member and admin
-INSERT INTO member (member_id, email, first_name, last_name)
-VALUES (9001, 'test.member@example.com', 'Test', 'Member');
-
-INSERT INTO admin_staff (admin_id, email, first_name, last_name)
-VALUES (9001, 'test.admin@example.com', 'Test', 'Admin');
-
--- Bill 9001: two line items
-INSERT INTO bill (bill_id, member_id, admin_id, issue_date, due_date, status)
-VALUES (9001, 9001, 9001, '2026-12-01', '2026-12-15', 'pending');
-
-INSERT INTO bill_line_item (line_no, bill_id, description, service_type, amount)
-VALUES (1, 9001, 'Monthly membership', 'membership', 50.00),
-       (2, 9001, 'Personal training session', 'pt_session', 75.50);
-
--- Bill 9002: no line items
-INSERT INTO bill (bill_id, member_id, admin_id, issue_date, due_date, status)
-VALUES (9002, 9001, 9001, '2026-12-01', '2026-12-15', 'pending');
-
 -- Check the view
 SELECT * FROM bill_total;
 
 DELETE FROM bill WHERE bill_id IN (9001, 9002);  -- line items cascade
 DELETE FROM member WHERE member_id = 9001;
 DELETE FROM admin_staff WHERE admin_id = 9001;
-*/
 
---DROP VIEW IF EXISTS bill_total;
---DROP TABLE IF EXISTS registers_for, bill, maintenance_log, trainer, certification, payment, bill_line_item, admin_staff, trainer_availability, equipment, pt_session, group_class, room, member, fitness_goal, health_entry CASCADE--
+
+SELECT * FROM MEMBER;
+SELECT * FROM fitness_goal;
+SELECT * FROM health_entry WHERE member_id = 9001 ORDER BY recorded_at DESC LIMIT 1;
+
+
+-- query for dasboard select members in a class--
+SELECT * FROM group_class NATURAL JOIN (SELECT class_id FROM registers_for WHERE member_id = 8001);
+
+
+
+--dashboard select upcoming pt sessions
+SELECT * FROM trainer NATURAL JOIN (SELECT * FROM pt_session WHERE member_id =8001))
+
+
+
+DROP VIEW IF EXISTS bill_total;
+DROP TABLE IF EXISTS registers_for, bill, maintenance_log, trainer, certification, payment, bill_line_item, admin_staff, trainer_availability, equipment, pt_session, group_class, room, member, fitness_goal, health_entry CASCADE--
+
+
+
+
+
+-- Seed data for the fitness club schema. All generated IDs start at 8001.
+-- Tables are populated in foreign-key dependency order.
+
+BEGIN;
+
+-- MEMBER
+INSERT INTO member (member_id, email, date_of_birth, gender, first_name, last_name, phone) VALUES
+(8001, 'alice.nguyen@example.com', '1994-03-12', 'Female', 'Alice', 'Nguyen', '613-555-0101'),
+(8002, 'bob.tremblay@example.com', '1988-11-02', 'Male',   'Bob',   'Tremblay', '613-555-0102');
+
+-- FITNESS_GOAL
+INSERT INTO fitness_goal (goal_id, member_id, goal_type, start_date, target_date, status, target_value) VALUES
+(8001, 8001, 'Weight Loss',  '2026-01-05', '2026-06-30', 'In Progress', 62.0),
+(8002, 8002, 'Body Fat %',   '2026-02-01', '2026-08-01', 'In Progress', 15.0);
+
+-- HEALTH_ENTRY (no ID column; PK is recorded_at + member_id)
+INSERT INTO health_entry (recorded_at, member_id, height, heart_rate, body_fat_pct, weight_kgs) VALUES
+('2026-01-05 09:00:00', 8001, 168, 72, 27.5, 68.4),
+('2026-03-05 09:00:00', 8001, 168, 68, 25.1, 65.9),
+('2026-02-01 18:30:00', 8002, 180, 75, 21.0, 86.2);
+
+-- TRAINER
+INSERT INTO trainer (trainer_id, first_name, last_name, phone, email) VALUES
+(8001, 'Marcus', 'Lee',    '613-555-0201', 'marcus.lee@fitclub.example.com'),
+(8002, 'Sofia',  'Garcia', '613-555-0202', 'sofia.garcia@fitclub.example.com');
+
+-- CERTIFICATION
+INSERT INTO certification (certification_id, trainer_id, certification_description) VALUES
+(8001, 8001, 'NSCA Certified Personal Trainer'),
+(8002, 8002, 'Yoga Alliance RYT-200');
+
+-- ROOM
+INSERT INTO room (room_id, room_name, room_type, capacity) VALUES
+(8001, 'Studio A',      'Group Studio', 25),
+(8002, 'Weight Room 1', 'Weight Room',  15);
+
+-- PT_SESSION
+INSERT INTO pt_session (session_id, trainer_id, member_id, session_date, room_id, start_time, end_time, status) VALUES
+(8001, 8001, 8001, '2026-04-10', 8002, '2026-04-10 10:00:00', '2026-04-10 11:00:00', 'Scheduled'),
+(8002, 8001, 8002, '2026-04-11', 8002, '2026-04-11 17:00:00', '2026-04-11 18:00:00', 'Completed');
+
+-- EQUIPMENT
+INSERT INTO equipment (equipment_id, room_id, status, equipment_name, equipment_type) VALUES
+(8001, 8002, 'Operational',      'Olympic Barbell Rack', 'Strength'),
+(8002, 8001, 'Under Maintenance', 'Treadmill T200',       'Cardio');
+
+-- ADMIN_STAFF
+INSERT INTO admin_staff (admin_id, first_name, last_name, email, phone) VALUES
+(8001, 'Priya', 'Patel',  'priya.patel@fitclub.example.com', '613-555-0301'),
+(8002, 'James', 'Wilson', 'james.wilson@fitclub.example.com', '613-555-0302');
+
+-- GROUP_CLASS
+INSERT INTO group_class (class_id, trainer_id, room_id, admin_id, start_time, end_time, max_capacity, class_date, class_name, class_states) VALUES
+(8001, 8002, 8001, 8001, '2026-04-15 07:00:00', '2026-04-15 08:00:00', 20, '2026-04-15', 'Morning Yoga', 'Scheduled'),
+(8002, 8001, 8001, 8002, '2026-04-16 18:00:00', '2026-04-16 19:00:00', 15, '2026-04-16', 'HIIT Circuit',  'Scheduled');
+
+-- REGISTERS_FOR
+INSERT INTO registers_for (member_id, class_id, registration_date) VALUES
+(8001, 8001, '2026-04-01'),
+(8002, 8001, '2026-04-02'),
+(8001, 8002, '2026-04-03');
+
+-- MAINTENANCE_LOG
+INSERT INTO maintenance_log (log_id, equipment_id, admin_id, issue_description, reported_date, resolved_date, repair_status) VALUES
+(8001, 8002, 8001, 'Belt slipping during use',   '2026-04-05', NULL,         'In Progress'),
+(8002, 8001, 8002, 'Loose safety pin on rack',    '2026-03-20', '2026-03-22', 'Resolved');
+
+-- TRAINER_AVAILABILITY (day_of_week is DATE and start/end are TIMESTAMP in the schema)
+INSERT INTO trainer_availability (availability_id, trainer_id, day_of_week, start_time, end_time, is_recurring) VALUES
+(8001, 8001, '2026-04-10', '2026-04-10 09:00:00', '2026-04-10 17:00:00', TRUE),
+(8002, 8002, '2026-04-15', '2026-04-15 06:00:00', '2026-04-15 12:00:00', FALSE);
+
+-- BILL
+INSERT INTO bill (bill_id, member_id, admin_id, issue_date, due_date, status) VALUES
+(8001, 8001, 8001, '2026-04-01', '2026-04-15', 'Paid'),
+(8002, 8002, 8002, '2026-04-01', '2026-04-15', 'Unpaid');
+
+-- BILL_LINE_ITEM (line_no is per-bill, so it restarts at 1)
+INSERT INTO bill_line_item (line_no, bill_id, description, service_type, amount) VALUES
+(1, 8001, 'Monthly membership',      'Membership',       59.99),
+(2, 8001, 'Personal training session','Personal Training', 75.00),
+(1, 8002, 'Monthly membership',      'Membership',       59.99);
+
+-- PAYMENT
+INSERT INTO payment (payment_id, bill_id, amount, payment_method, payment_done, status) VALUES
+(8001, 8001, 134.99, 'Credit Card', TRUE,  'Completed'),
+(8002, 8002,  30.00, 'Debit',       TRUE,  'Partial');
+
+COMMIT;
+
+-- Sanity check: bill_total view should return 134.99 for 8001 and 59.99 for 8002
+-- SELECT * FROM bill_total WHERE bill_id >= 8000;
+
+-- OPTIONAL: because IDs were inserted explicitly, the identity sequences did not advance.
+-- Run these if you want future auto-generated IDs to continue from 8003 and avoid collisions.
+-- SELECT setval(pg_get_serial_sequence('member', 'member_id'), 8002);
+-- SELECT setval(pg_get_serial_sequence('fitness_goal', 'goal_id'), 8002);
+-- SELECT setval(pg_get_serial_sequence('trainer', 'trainer_id'), 8002);
+-- SELECT setval(pg_get_serial_sequence('certification', 'certification_id'), 8002);
+-- SELECT setval(pg_get_serial_sequence('room', 'room_id'), 8002);
+-- SELECT setval(pg_get_serial_sequence('pt_session', 'session_id'), 8002);
+-- SELECT setval(pg_get_serial_sequence('equipment', 'equipment_id'), 8002);
+-- SELECT setval(pg_get_serial_sequence('admin_staff', 'admin_id'), 8002);
+-- SELECT setval(pg_get_serial_sequence('group_class', 'class_id'), 8002);
+-- SELECT setval(pg_get_serial_sequence('maintenance_log', 'log_id'), 8002);
+-- SELECT setval(pg_get_serial_sequence('trainer_availability', 'availability_id'), 8002);
+-- SELECT setval(pg_get_serial_sequence('bill', 'bill_id'), 8002);
+-- SELECT setval(pg_get_serial_sequence('payment', 'payment_id'), 8002);
