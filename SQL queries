@@ -89,7 +89,7 @@ end_time TIMESTAMP CHECK (end_time>=start_time),
 max_capacity INT CHECK(max_capacity>0),
 class_date DATE,
 class_name VARCHAR(255),
-class_states VARCHAR(255)
+class_status VARCHAR(255)
 );
 
 
