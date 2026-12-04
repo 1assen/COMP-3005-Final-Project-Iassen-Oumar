@@ -82,7 +82,7 @@ INSERT INTO health_entry (recorded_at, member_id, height, heart_rate, body_fat_p
 (CURRENT_DATE - 1  + TIME '09:05', 4, 170, 69, 25.2, 64.2),
 (CURRENT_DATE - 10 + TIME '17:30', 5, 178, 78, 20.0, 74.0);
 
-INSERT INTO group_class (trainer_id, room_id, admin_id, start_time, end_time, max_capacity, class_date, class_name, class_states) VALUES
+INSERT INTO group_class (trainer_id, room_id, admin_id, start_time, end_time, max_capacity, class_date, class_name, class_status) VALUES
 (1, 1, 1, date_trunc('week', now())::date + 7  + TIME '09:00', date_trunc('week', now())::date + 7  + TIME '10:00', 15, date_trunc('week', now())::date + 7,  'Morning Yoga', 'scheduled'),
 (2, 2, 1, date_trunc('week', now())::date + 8  + TIME '10:00', date_trunc('week', now())::date + 8  + TIME '11:00', 12, date_trunc('week', now())::date + 8,  'HIIT Blast',   'scheduled'),
 (3, 5, 2, date_trunc('week', now())::date + 7  + TIME '18:00', date_trunc('week', now())::date + 7  + TIME '19:00', 12, date_trunc('week', now())::date + 7,  'Evening Spin', 'scheduled'),
