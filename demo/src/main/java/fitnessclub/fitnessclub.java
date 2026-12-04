@@ -16,6 +16,22 @@ public class fitnessclub {
         System.out.println("test function");
     }
     
+    /*FUNCTIONS DONE
+    getALLMembers
+    registerTrainer,
+    RegisterAdmin
+    add_fitness_goal
+    heath_entry
+    health_history
+
+    IN PROGRESS dashboard,
+
+
+    FUNCTIONS NEEDED
+    Group Clas Registratio
+    personal training session
+    etc.
+     */
 
     public void getAllMembers(){
         String query = "SELECT first_name, last_name, member_id FROM member";
@@ -113,7 +129,45 @@ public class fitnessclub {
         }
     }
 
-    public void editMember(){}
+    //we dont want the user to be able to change member_id that seems like a hazard but everything else is good.
+    public void editMember(int member_id, String first_name_new, String last_name_new, String email_new, String phone_new, Date date_of_birth_new, String gender_new){
+        //we double check that the member exists as our erorr check!
+        String query1 = "SELECT member_id FROM member WHERE member_id = "+member_id;
+       
+        String query2 ="""
+            UPDATE member
+            SET first_name = ?, last_name = ?, email = ?, phone = ?, date_of_birth = ?, gender = ?
+            WHERE member_id = ?""";
+            try (Connection conn = DriverManager.getConnection(DB_URL, DB_USER, DB_PASSWORD);
+            PreparedStatement pstmt = conn.prepareStatement(query1);
+            PreparedStatement pstmt2 = conn.prepareStatement(query2)) {
+
+                try (ResultSet rs = pstmt.executeQuery()){
+                    if (!rs.next()){
+                        System.out.println("Member with ID: "+member_id+" not found! Unable to edit");
+                        return;
+                    }
+                }
+
+                pstmt2.setString(1, first_name_new);
+                pstmt2.setString(2, last_name_new);
+                pstmt2.setString(3, email_new);
+                pstmt2.setString(4, phone_new);
+                pstmt2.setDate(5, date_of_birth_new);
+                pstmt2.setString(6, gender_new);
+                pstmt2.setInt(7,member_id);
+
+             int rowsAffected = pstmt2.executeUpdate();
+            if (rowsAffected > 0) {
+                System.out.println("Member Edited added successfully.");
+            } else {
+                System.out.println("Failed to Edit Member.");
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+
+    } 
 
     public void healthEntry(java.sql.Timestamp recordedAt, int member_id, double height, double weight_kgs, double body_fat_pct, int heart_rate){
         String query = "INSERT INTO health_entry (recorded_at, member_id, height, weight_kgs, body_fat_pct, heart_rate) VALUES (?, ?, ?, ?, ?, ?)";
@@ -141,6 +195,7 @@ public class fitnessclub {
     public void health_history(int member_id){
         String query = "SELECT recorded_at, heart_rate, body_fat_pct, height, weight_kgs "
         + "FROM health_entry WHERE member_id = ?";
+        System.out.println("Printhing health history for member ID: " + member_id);
 
 
         try (Connection conn = DriverManager.getConnection(DB_URL, DB_USER, DB_PASSWORD);
@@ -152,11 +207,136 @@ public class fitnessclub {
                 while (rs.next()) {
                     System.out.println("Entry Time: " + rs.getString("recorded_at"));
                     System.out.println("Heart Rate: " + rs.getString("heart_rate"));
-                    System.out.println("Body Fat Percentage: " + rs.getInt("body_fat_pct"));
+                    System.out.println("Body Fat Percentage: " + rs.getFloat("body_fat_pct"));
+                    System.out.println("Weight: "+ rs.getFloat("weight_kgs"));
+                    System.out.println("Height: "+ rs.getFloat("Height"));
+                    System.out.println("Heart Rate: "+ rs.getInt("heart_rate"));
                 }
             }
         } catch (SQLException e) {
             e.printStackTrace();
+        }
+    }
+
+    public void add_fitness_goal(int goal_id, int member_id, String goal_type, Date start_date, Date target_date, String status, float target_value){
+        String query1 = "SELECT member_id FROM member WHERE member_id = "+member_id;
+
+        System.out.println("Attempting to add goal for member with ID:" + member_id);
+
+        try (Connection conn = DriverManager.getConnection(DB_URL, DB_USER, DB_PASSWORD);
+            PreparedStatement pstmt = conn.prepareStatement(query1)) {
+
+
+
+                try (ResultSet rs = pstmt.executeQuery()) {
+                    if (rs.next()==false) {
+                        System.out.println("Member with id "+member_id+" not found!");
+                    
+                    }
+                }
+            } catch (SQLException e) {
+                e.printStackTrace();
+            }
+
+        
+        String query2 = " INSERT INTO fitness_goal (goal_id, member_id, goal_type, start_date, target_date, status, target_value) VALUES (?,?, ?, ?, ?, ?, ?)";
+        
+        try (Connection conn = DriverManager.getConnection(DB_URL, DB_USER, DB_PASSWORD);
+             PreparedStatement pstmt = conn.prepareStatement(query2)) {
+
+            pstmt.setInt(1,goal_id); 
+            pstmt.setInt(2, member_id);
+            pstmt.setString(3, goal_type);
+            pstmt.setDate(4, start_date);
+            pstmt.setDate(5, target_date);
+            pstmt.setString(6, status);
+            pstmt.setFloat(7, target_value);
+
+            int rowsAffected = pstmt.executeUpdate();
+            if (rowsAffected > 0) {
+                System.out.println("Fitness Goal added successfully.");
+            } else {
+                System.out.println("Failed to add Fitness Goal.");
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+
+
+    }
+
+    public void dasboard(int member_id){
+        String query_check = "SELECT * FROM member WHERE member_id = "+member_id;
+        String query_stats = "SELECT * FROM health_entry WHERE member_id = "+member_id 
+        + " ORDER BY recorded_at DESC LIMIT 1";
+        String query_goals = "SELECT * FROM fitness_goal WHERE member_id = "+member_id;
+        String query_classes ="SELECT * FROM group_class NATURAL JOIN (SELECT class_id FROM registers_for WHERE member_id = "+member_id+")";
+        String query_sessions="SELECT * FROM trainer NATURAL JOIN(SELECT * FROM pt_session WHERE member_id = "+member_id+")";
+
+        try (Connection conn = DriverManager.getConnection(DB_URL, DB_USER, DB_PASSWORD);
+            PreparedStatement pstmt = conn.prepareStatement(query_check);
+            PreparedStatement pstmt2 = conn.prepareStatement(query_stats);
+            PreparedStatement pstmt3 = conn.prepareStatement(query_goals);
+            PreparedStatement pstmt4 = conn.prepareStatement(query_classes);
+            PreparedStatement pstmt5 = conn.prepareStatement(query_sessions);
+        ) {
+                ResultSet rs = pstmt.executeQuery();
+                    if (!rs.next()){
+                        System.out.println("Unable to show member dashboard: Member with id "+ member_id+" not found!");
+                        return;
+                    }
+
+                ResultSet rs2 = pstmt2.executeQuery();
+                    if(!rs2.next()){
+                        System.out.println("No health entries found for member with id "+member_id);
+                    }
+                    else{
+                        System.out.println("Displaiying most recent health entry for member with id: "+member_id);
+                        System.out.println("Entry Time: " + rs2.getString("recorded_at"));
+                        System.out.println("Heart Rate: " + rs2.getString("heart_rate"));
+                        System.out.println("Body Fat Percentage: " + rs2.getFloat("body_fat_pct"));
+                        System.out.println("Weight: "+ rs2.getFloat("weight_kgs"));
+                        System.out.println("Height: "+ rs2.getFloat("Height"));
+                        System.out.println("Heart Rate: "+ rs2.getInt("heart_rate"));
+                    }
+
+
+                ResultSet rs3 = pstmt3.executeQuery();
+                System.out.println("\nShowing fintess goals for member with id "+member_id);
+                while(rs3.next()){
+                    System.out.println("Goal id:"+rs3.getString("goal_id")+"\n"
+                    +"Goal type: "+rs3.getString("goal_type")+'\n'
+                    +"Start date: "+rs3.getDate("start_date")+'\n'
+                    +"Target date: "+rs3.getDate("target_date")+'\n'
+                    +"Status: "+rs3.getString("status")+'\n'
+                    +"Target value: "+rs3.getFloat("target_value")+'\n');
+                }
+
+                ResultSet rs4 =pstmt4.executeQuery();
+                System.out.println("Showing classes in which member "+member_id+" is registered in:\n");
+                while(rs4.next()){
+                    System.out.println("Class name: "+rs4.getString("class_name")+"\n"
+                    +"Class date: "+rs4.getDate("class_date")+"\n"
+                    +"Class id: "+rs4.getInt("class_id")+"\n"
+                    +"Class status: "+rs4.getString("class_status")+"\n"
+                    +"Room number: "+rs4.getString("room_id")+"\n");
+                }
+
+                ResultSet rs5=pstmt5.executeQuery();
+                System.out.println("Showing personal training sessions in which member "+member_id+" is registered in:\n");
+                while (rs5.next()){
+                    System.out.println("Session date: "+rs5.getDate("session_date")+"\n"
+                    +"Start time : "+rs5.getTimestamp("start_time")+"\n"
+                    +"End time : "+rs5.getTimestamp("end_time")+"\n"
+                    +"Status: "+rs5.getString("status")+"\n"
+                    +"Room number: "+rs5.getInt("room_id")+"\n"
+                    +"Trainer name : "+rs5.getString("first_name")+" "+rs5.getString("last_name")+"\n");
+
+                }
+          
+
+            } catch (SQLException e) {
+                e.printStackTrace();
         }
     }
 }
