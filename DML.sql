@@ -33,6 +33,9 @@ INSERT INTO trainer_availability (trainer_id, day_of_week, start_time, end_time,
 (4, date_trunc('week', now())::date - 4, date_trunc('week', now())::date - 4 + TIME '16:00', date_trunc('week', now())::date - 4 + TIME '20:00', TRUE),
 (4, date_trunc('week', now())::date + 9, date_trunc('week', now())::date + 9 + TIME '14:00', date_trunc('week', now())::date + 9 + TIME '18:00', FALSE);
 
+INSERT INTO trainer_availability (trainer_id, day_of_week, start_time, end_time, is_recurring)
+VALUES (1, '2030-01-01', '2030-01-01 08:00', '2030-01-01 12:00', FALSE);
+
 INSERT INTO room (room_name, room_type, capacity) VALUES
 ('Studio A',  'Studio',         20),
 ('Studio B',  'Studio',         15),
@@ -156,3 +159,56 @@ UNION ALL SELECT 'pt_session', COUNT(*) FROM pt_session
 UNION ALL SELECT 'bill', COUNT(*) FROM bill
 UNION ALL SELECT 'bill_line_item', COUNT(*) FROM bill_line_item
 UNION ALL SELECT 'payment', COUNT(*) FROM payment;
+
+
+
+
+
+
+--RUNNING MANAGEMENT SYSTEM TESTS--
+
+
+
+--test register trainer--
+
+SELECT * FROM trainer;
+DELETE FROM trainer WHERE email = 'test.trainer@fitclub.ca';
+SELECT * FROM trainer
+
+--test register admin-
+SELECT * FROM admin_staff;
+DELETE FROM admin_staff WHERE email IN ('example.admin@fitclub.ca', 'test.admin@fitclub.ca');
+SELECT * FROM admin_staff;
+
+--test register member--
+SELECT * FROM member;
+DELETE FROM member WHERE email IN ('example.member@email.com', 'test.member@email.com');
+SELECT * FROM member;
+
+--test edit member--
+SELECT * FROM member;
+UPDATE member
+SET first_name = 'Daniel', last_name = 'Garcia', email = 'daniel.garcia@email.com',
+    phone = '613-555-1005', date_of_birth = '1998-11-02', gender = 'Other'
+WHERE member_id = 5;
+SELECT * FROM member;
+
+--test health entry--
+SELECT * FROM health_entry;
+DELETE FROM health_entry WHERE heart_rate IN (98, 99);
+SELECT * FROM health_entry;
+
+
+--test add fitness goal--
+SELECT * FROM fitness_goal;
+DELETE FROM fitness_goal WHERE goal_id IN (100, 101, 102);
+SELECT * FROM fitness_goal;
+
+--test group cless registration
+SELECT * FROM registers_for;
+DELETE FROM registers_for WHERE registration_date = CURRENT_DATE;
+
+--test pt session registration:--
+SELECT * FROM pt_session;
+DELETE FROM pt_session WHERE session_id IN (100, 101, 102, 103);
+
