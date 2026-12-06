@@ -16,22 +16,8 @@ public class fitnessclub {
         System.out.println("test function");
     }
     
-    /*FUNCTIONS DONE
-    getALLMembers
-    registerTrainer,
-    RegisterAdmin
-    add_fitness_goal
-    heath_entry
-    health_history
-
-    IN PROGRESS dashboard,
-
-
-    FUNCTIONS NEEDED
-    Group Clas Registratio
-    personal training session
-    etc.
-     */
+   
+   
 
     public void getAllMembers(){
         String query = "SELECT first_name, last_name, member_id FROM member";
@@ -90,7 +76,7 @@ public class fitnessclub {
 
             int rowsAffected = pstmt.executeUpdate();
             if (rowsAffected > 0) {
-                System.out.println("Trainer registered successfully.");
+                System.out.println("Admin registered successfully.");
             } else {
                 System.out.println("Failed to register trainer.");
             }
@@ -159,7 +145,7 @@ public class fitnessclub {
 
              int rowsAffected = pstmt2.executeUpdate();
             if (rowsAffected > 0) {
-                System.out.println("Member Edited added successfully.");
+                System.out.println("Member Edited successfully.");
             } else {
                 System.out.println("Failed to Edit Member.");
             }
@@ -231,6 +217,7 @@ public class fitnessclub {
                 try (ResultSet rs = pstmt.executeQuery()) {
                     if (rs.next()==false) {
                         System.out.println("Member with id "+member_id+" not found!");
+                        return;
                     
                     }
                 }
@@ -337,6 +324,163 @@ public class fitnessclub {
 
             } catch (SQLException e) {
                 e.printStackTrace();
+        }
+    }
+
+    //this will thorw an sql stack trace if we try and add an already added member. 
+    public void group_class_registration(int member_id, int class_id){
+        String query_capacity = "SELECT g.class_id, g.class_name, g.max_capacity, COUNT(r.class_id) AS count "
+        + "FROM group_class g LEFT JOIN registers_for r ON g.class_id = r.class_id "
+        + "WHERE g.class_id = " + class_id
+        + " GROUP BY g.class_id, g.class_name, g.max_capacity";
+        String query_insert="INSERT INTO registers_for (member_id, class_id, registration_date) VALUES ("+member_id+","+class_id+", CURRENT_DATE)";
+
+         try (Connection conn = DriverManager.getConnection(DB_URL, DB_USER, DB_PASSWORD);
+        PreparedStatement pstmt = conn.prepareStatement(query_capacity);
+        PreparedStatement pstmt2 = conn.prepareStatement(query_insert)){
+
+            ResultSet rs = pstmt.executeQuery();
+            if (rs.next()){
+                System.out.println("Class member count: "+rs.getInt("count")+"\n"
+                +"class id: "+rs.getInt("class_id")+"\n"
+                +"class capacity: "+rs.getInt("max_capacity")+"\n");
+                if (rs.getInt("count")<rs.getInt("max_capacity")){
+                    int rowsAffected = pstmt2.executeUpdate();
+                    if (rowsAffected > 0) {
+                        System.out.println("Member with id "+member_id+" inserted into class "+rs.getString("class_name")+" with id "+class_id);
+                    } else {
+                        System.out.println("Failed to add member");
+                    }
+                    
+                }else{
+                    System.out.println("MAX CAPACITY REACHED, unable to register member!");
+                }
+            
+            } else {
+                System.out.println("Class with id " + class_id + " not found!");
+            }
+
+        }    
+
+
+         catch (SQLException e) {
+            e.printStackTrace();
+         }
+    }
+
+
+    //Registers a pt_session given the trainer has availability at the time, and the room has no pt sessions or group classes in it
+    //DOES NOT update trainer availability afterwards for two reasons. First of all the assignment spec says that admin_staff should handle availability conflicts
+    //and secondly, this function is already a beast with many lines and a lot of busines logic. 
+    public void pt_session_registration(int member_id, int trainer_id, int room_id, Date day, Timestamp start_time, Timestamp end_time, int session_id){
+        String query_availability = "SELECT * FROM trainer_availability NATURAL JOIN trainer WHERE trainer_id ="+trainer_id;
+        String query_group_class_rooms ="SELECT * FROM group_class WHERE room_id = "+room_id;
+        String query_pt_sessions ="SELECT * FROM pt_session WHERE room_id = "+room_id;
+        String query_register_session="INSERT INTO pt_session (session_id, trainer_id, member_id, session_date, room_id, start_time, end_time, status) VALUES (?,?,?,?,?,?,?,?)";
+
+        if (start_time.compareTo(end_time)>0){
+            System.out.println("start time cannot be after end time.");
+            return;
+        }
+        
+        try (Connection conn = DriverManager.getConnection(DB_URL, DB_USER, DB_PASSWORD);
+        PreparedStatement pstmt = conn.prepareStatement(query_availability);
+        PreparedStatement pstmt2 = conn.prepareStatement(query_group_class_rooms);
+        PreparedStatement pstmt3 =conn.prepareStatement(query_pt_sessions);
+        PreparedStatement pstmt4 = conn.prepareStatement(query_register_session);){
+            ResultSet rs = pstmt.executeQuery();
+            while (rs.next()){
+                System.out.println("Availiability date: "+rs.getDate("day_of_week")+"\n"
+                +"Start time: "+rs.getTimestamp("start_time")+"\n"
+                +"End time: "+rs.getTimestamp("end_time")+"\n");
+
+                if (day.equals(rs.getDate("day_of_week"))){
+                    if(start_time.compareTo( rs.getTimestamp("start_time"))>=0&& end_time.compareTo( rs.getTimestamp("end_time"))<=0){
+                        System.out.println("Matching time available with trainer!");
+
+                        ResultSet rs2= pstmt2.executeQuery();
+                        System.out.println("Checking for conlficting classes in room "+room_id);
+                        while (rs2.next()){
+                            System.out.println("class date: "+ rs2.getDate("class_date"));
+                            System.out.println("class start time: "+ rs2.getTimestamp("start_time"));
+                            System.out.println("class end time: "+ rs2.getTimestamp("end_time"));
+                            if (day.equals(rs2.getDate("class_date"))){
+                                if (!(start_time.compareTo(rs2.getTimestamp("end_time"))>=0 || end_time.compareTo(rs2.getTimestamp("start_time"))<=0)){
+                                System.out.println("Error: conflicting class occuring in selected room at this time, unable to regsiter pt session!");
+                                return;
+                                }
+                            }
+                        }
+
+                        System.out.println("No conflicting group classes occuring at this time, checking for conflicting pt sessions...");
+                        ResultSet rs3= pstmt3.executeQuery();
+                        while (rs3.next()){
+                            System.out.println("session date: "+ rs3.getDate("session_date"));
+                            System.out.println("session start time: "+ rs3.getTimestamp("start_time"));
+                            System.out.println("session end time: "+ rs3.getTimestamp("end_time"));
+                            if (day.equals(rs3.getDate("session_date"))){
+                                if (!(start_time.compareTo(rs3.getTimestamp("end_time"))>=0 || end_time.compareTo(rs3.getTimestamp("start_time"))<=0)){
+                                System.out.println("Error: conflicting session occuring in selected room at this time, unable to regsiter pt session!");
+                                return;
+                                }
+                            }
+                        }
+                        
+                        System.out.println("Trainer Availability Check PASSED");
+                        System.out.println("No conflicting classes or sessions found");
+                        System.out.println("Registering Personal Training Session...");
+
+                        pstmt4.setInt(1, session_id);
+                        pstmt4.setInt(2,trainer_id);
+                        pstmt4.setInt(3,member_id);
+                        pstmt4.setDate(4,day);
+                        pstmt4.setInt(5,room_id);
+                        pstmt4.setTimestamp(6,start_time);
+                        pstmt4.setTimestamp(7,end_time);
+                        pstmt4.setString(8,"scheduled");
+
+                        int rowsAffected = pstmt4.executeUpdate();
+                        if (rowsAffected > 0) {
+                            System.out.println("Session with id "+session_id+" created on "+day+" starting at "+start_time+" and ending at "+end_time+"\n"
+                            +"with member id "+member_id+" and trainer "+trainer_id+" in room "+room_id);
+                            
+                        } else {
+                            System.out.println("Failed to add session");
+                        }
+                            
+
+
+
+                        return;
+
+
+                    } else{
+                        System.out.println("mathching availability not found :(");
+                    }
+                }
+                
+            }
+
+        }
+        
+        
+        
+        catch (SQLException e) {
+            e.printStackTrace();
+         }
+    }
+
+    public boolean idExists(String table, String column, int id) {
+        String query = "SELECT 1 FROM " + table + " WHERE " + column + " = ?";
+        try (Connection conn = DriverManager.getConnection(DB_URL, DB_USER, DB_PASSWORD);
+            PreparedStatement ps = conn.prepareStatement(query)) {
+            ps.setInt(1, id);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return false;
         }
     }
 }
