@@ -28,12 +28,13 @@ public class Main {
         //club.pt_session_registration(1,2,1, java.sql.Date.valueOf("2026-11-24"),java.sql.Timestamp.valueOf("2026-11-24 10:00:00"),java.sql.Timestamp.valueOf("2026-11-24 11:00:00"),9001);
         Scanner sc = new Scanner(System.in);
         String role = null;
-        String choice;
+        String choice = null;
         ByteArrayOutputStream buf;
         String first;
         String second;
         int id=0;
         PrintStream original;
+   
 
 
 
@@ -46,7 +47,6 @@ public class Main {
                     System.out.println("Invalid role.");
                     continue;
                 }
-                
                 System.out.print("Enter your ID: ");
                 try {
                     id = Integer.parseInt(sc.nextLine().trim());
@@ -147,10 +147,9 @@ public class Main {
                         System.out.println(!second.contains("registered successfully")
                                 ? "[PASS] registerMember failure (duplicate email)" : "[FAIL] registerMember failure (duplicate email)");
                     }
+                }
 
-                    }
-
-                    if (role.equals("member")) {
+                    else if (role.equals("member")) {
                         System.out.println("Some views only applicable to your member id. To test another member, log in with their id first! "+
                         "Tests will be applied to the member id with which you are logged in to.");
                         System.out.println("1. Edit member");
@@ -167,15 +166,16 @@ public class Main {
                         System.out.println("12. Test group_class_registration");
                         System.out.println("13. Book PT session");
                         System.out.println("14. Test pt_session_registration");
+                        System.out.println("0. Logout");
+                        System.out.print("Choose: ");
+                        choice = sc.nextLine().trim();
 
-                    }
-                    System.out.println("0. Logout");
-                    System.out.print("Choose: ");
-                    choice = sc.nextLine().trim();
 
-                    if (choice.equals("0")) {
-                    role = null;
-                    continue;
+                    
+                    
+                        if (choice.equals("0")) {
+                        role = null;
+                        continue;
 
 
 
@@ -334,9 +334,15 @@ public class Main {
                         System.out.println(fourth.contains("conflicting session")
                                 ? "[PASS] pt_session_registration failure (room already booked)" : "[FAIL] pt_session_registration failure (room already booked)");
                     
-                    } else {
-                        System.out.println("Invalid option.");
                     }
+                    } else {
+                        role=null;
+                        System.out.println("Invalid option.");
+                        continue;
+                    }
+                
+            
+                    
         }
         sc.close();
 
