@@ -46,7 +46,7 @@ public class Main {
                     System.out.println("Invalid role.");
                     continue;
                 }
-                System.out.println("If member please use ID 5 for testing convinience. Other IDs will work, but it will be more tedious to undo tests if you wish to perform multiple.");
+                
                 System.out.print("Enter your ID: ");
                 try {
                     id = Integer.parseInt(sc.nextLine().trim());
