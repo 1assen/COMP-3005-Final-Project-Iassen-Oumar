@@ -241,7 +241,7 @@ INSERT INTO admin_staff (admin_id, first_name, last_name, email, phone) VALUES
 (8002, 'James', 'Wilson', 'james.wilson@fitclub.example.com', '613-555-0302');
 
 -- GROUP_CLASS
-INSERT INTO group_class (class_id, trainer_id, room_id, admin_id, start_time, end_time, max_capacity, class_date, class_name, class_states) VALUES
+INSERT INTO group_class (class_id, trainer_id, room_id, admin_id, start_time, end_time, max_capacity, class_date, class_name, class_status) VALUES
 (8001, 8002, 8001, 8001, '2026-04-15 07:00:00', '2026-04-15 08:00:00', 20, '2026-04-15', 'Morning Yoga', 'Scheduled'),
 (8002, 8001, 8001, 8002, '2026-04-16 18:00:00', '2026-04-16 19:00:00', 15, '2026-04-16', 'HIIT Circuit',  'Scheduled');
 

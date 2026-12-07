@@ -157,7 +157,7 @@ public class TrainerFunctions {
             "                    || '/' || g.max_capacity || ' registered)', " +
             "       r.room_name, g.start_time, g.end_time " +
             "FROM group_class g JOIN room r ON r.room_id = g.room_id " +
-            "WHERE g.trainer_id = ? AND g.start_time >= NOW() AND g.class_states = 'scheduled' " +
+            "WHERE g.trainer_id = ? AND g.start_time >= NOW() AND g.class_status = 'scheduled' " +
             "ORDER BY start_time";
 
         try (Connection conn = getConnection();

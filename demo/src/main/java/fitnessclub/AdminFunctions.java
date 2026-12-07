@@ -69,7 +69,7 @@ public class AdminFunctions {
                                 int excludeClassId, int excludeSessionId) throws SQLException {
         String q =
             "SELECT 'group class #' || class_id || ' (' || class_name || ')' AS what FROM group_class " +
-            "WHERE room_id = ? AND class_states <> 'cancelled' AND class_id <> ? " +
+            "WHERE room_id = ? AND class_status <> 'cancelled' AND class_id <> ? " +
             "  AND start_time < ? AND ? < end_time " +
             "UNION ALL " +
             "SELECT 'PT session #' || session_id FROM pt_session " +
@@ -90,7 +90,7 @@ public class AdminFunctions {
                                    int excludeClassId, int excludeSessionId) throws SQLException {
         String q =
             "SELECT 'group class #' || class_id || ' (' || class_name || ')' AS what FROM group_class " +
-            "WHERE trainer_id = ? AND class_states <> 'cancelled' AND class_id <> ? " +
+            "WHERE trainer_id = ? AND class_status <> 'cancelled' AND class_id <> ? " +
             "  AND start_time < ? AND ? < end_time " +
             "UNION ALL " +
             "SELECT 'PT session #' || session_id FROM pt_session " +
@@ -143,7 +143,7 @@ public class AdminFunctions {
             "SELECT r.room_id, r.room_name, r.room_type, r.capacity FROM room r " +
             "WHERE r.capacity >= ? " +
             "  AND NOT EXISTS (SELECT 1 FROM group_class g WHERE g.room_id = r.room_id " +
-            "                  AND g.class_states <> 'cancelled' AND g.start_time < ? AND ? < g.end_time) " +
+            "                  AND g.class_status <> 'cancelled' AND g.start_time < ? AND ? < g.end_time) " +
             "  AND NOT EXISTS (SELECT 1 FROM pt_session p WHERE p.room_id = r.room_id " +
             "                  AND p.status <> 'cancelled' AND p.start_time < ? AND ? < p.end_time) " +
             "ORDER BY r.capacity";
@@ -351,7 +351,7 @@ public class AdminFunctions {
 
             String insert =
                 "INSERT INTO group_class (trainer_id, room_id, admin_id, start_time, end_time, max_capacity, " +
-                "                         class_date, class_name, class_states) " +
+                "                         class_date, class_name, class_status) " +
                 "VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'scheduled') RETURNING class_id";
             try (PreparedStatement ps = conn.prepareStatement(insert)) {
                 ps.setInt(1, trainerId);
@@ -376,11 +376,11 @@ public class AdminFunctions {
         try (Connection conn = getConnection()) {
             int trainerId, roomId, capacity;
             try (PreparedStatement ps = conn.prepareStatement(
-                    "SELECT trainer_id, room_id, max_capacity, class_states FROM group_class WHERE class_id = ?")) {
+                    "SELECT trainer_id, room_id, max_capacity, class_status FROM group_class WHERE class_id = ?")) {
                 ps.setInt(1, classId);
                 try (ResultSet rs = ps.executeQuery()) {
                     if (!rs.next()) { System.out.println("Error: class " + classId + " does not exist."); return; }
-                    if ("cancelled".equals(rs.getString("class_states"))) {
+                    if ("cancelled".equals(rs.getString("class_status"))) {
                         System.out.println("Error: class " + classId + " is cancelled."); return;
                     }
                     trainerId = rs.getInt("trainer_id");
@@ -408,8 +408,8 @@ public class AdminFunctions {
     public void cancelClass(int classId) {
         try (Connection conn = getConnection();
              PreparedStatement ps = conn.prepareStatement(
-                 "UPDATE group_class SET class_states = 'cancelled' " +
-                 "WHERE class_id = ? AND class_states = 'scheduled'")) {
+                 "UPDATE group_class SET class_status = 'cancelled' " +
+                 "WHERE class_id = ? AND class_status = 'scheduled'")) {
             ps.setInt(1, classId);
             if (ps.executeUpdate() == 1) System.out.println("Class " + classId + " cancelled.");
             else System.out.println("Error: class " + classId + " does not exist or is not scheduled.");
@@ -421,7 +421,7 @@ public class AdminFunctions {
     public void viewUpcomingClasses() {
         String q =
             "SELECT g.class_id, g.class_name, t.first_name || ' ' || t.last_name AS trainer, r.room_name, " +
-            "       g.start_time, g.end_time, g.class_states, g.max_capacity, " +
+            "       g.start_time, g.end_time, g.class_status, g.max_capacity, " +
             "       (SELECT COUNT(*) FROM registers_for rf WHERE rf.class_id = g.class_id) AS registered " +
             "FROM group_class g " +
             "JOIN trainer t ON t.trainer_id = g.trainer_id " +
@@ -438,7 +438,7 @@ public class AdminFunctions {
                     rs.getInt("class_id"), rs.getString("class_name"), rs.getString("trainer"),
                     rs.getString("room_name"), rs.getTimestamp("start_time").toLocalDateTime(),
                     rs.getTimestamp("end_time").toLocalDateTime().toLocalTime(),
-                    rs.getInt("registered"), rs.getInt("max_capacity"), rs.getString("class_states"));
+                    rs.getInt("registered"), rs.getInt("max_capacity"), rs.getString("class_status"));
             }
             if (!any) System.out.println("No upcoming classes.");
         } catch (SQLException e) {
