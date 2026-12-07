@@ -596,7 +596,10 @@ public class AdminFunctions {
 
     //ADMIN MENU
     public void menu(Scanner sc) {
-        int adminId = readInt(sc, "Enter your admin ID: ");
+        menu(sc, readInt(sc, "Enter your admin ID: "));
+    }
+
+    public void menu(Scanner sc, int adminId) {
         while (true) {
             System.out.println("\n===== ADMIN MENU (admin " + adminId + ") =====");
             System.out.println("-- Room booking --");

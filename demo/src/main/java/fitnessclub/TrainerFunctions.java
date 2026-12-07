@@ -241,7 +241,10 @@ public class TrainerFunctions {
 
     //TRAINER MENU
     public void menu(Scanner sc) {
-        int trainerId = readInt(sc, "Enter your trainer ID: ");
+        menu(sc, readInt(sc, "Enter your trainer ID: "));
+    }
+
+    public void menu(Scanner sc, int trainerId) {
         while (true) {
             System.out.println("\n===== TRAINER MENU (trainer " + trainerId + ") =====");
             System.out.println("1. Add availability");

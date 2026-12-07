@@ -13,6 +13,8 @@ public class Main {
     public static void main(String[] args){
         System.out.println("welcome to the fitness club management system");
         fitnessclub club = new fitnessclub();
+        TrainerFunctions trainer = new TrainerFunctions();
+        AdminFunctions admin = new AdminFunctions();
 
         //club.testFunc();
         //club.getAllMembers();
@@ -40,10 +42,10 @@ public class Main {
 
         while (true) {
             if (role == null) {
-                System.out.print("Login as (admin/member/exit): ");
+                System.out.print("Login as (admin/member/trainer/exit): ");
                 String r = sc.nextLine().trim().toLowerCase();
                 if (r.equals("exit")) break;
-                if (!r.equals("admin") && !r.equals("member")) {
+                if (!r.equals("admin") && !r.equals("member") && !r.equals("trainer")) {
                     System.out.println("Invalid role.");
                     continue;
                 }
@@ -52,12 +54,20 @@ public class Main {
                     id = Integer.parseInt(sc.nextLine().trim());
                     boolean valid = r.equals("admin")
                             ? club.idExists("admin_staff", "admin_id", id)
+                            : r.equals("trainer")
+                            ? club.idExists("trainer", "trainer_id", id)
                             : club.idExists("member", "member_id", id);
                     if (valid) role = r;
                     else System.out.println("ID not found.");
                 } catch (NumberFormatException e) {
                     System.out.println("ID must be a number.");
                 }
+                continue;
+            }
+
+            if (role.equals("trainer")) {
+                trainer.menu(sc, id);
+                role = null;
                 continue;
             }
 
@@ -71,6 +81,7 @@ public class Main {
                 System.out.println("6. Test registerAdmin");
                 System.out.println("7. Register member");
                 System.out.println("8. Test registerMember");
+                System.out.println("9. Rooms, maintenance, classes and billing");
 
             
             System.out.println("0. Logout");
@@ -146,6 +157,8 @@ public class Main {
                                 ? "[PASS] registerMember success" : "[FAIL] registerMember success");
                         System.out.println(!second.contains("registered successfully")
                                 ? "[PASS] registerMember failure (duplicate email)" : "[FAIL] registerMember failure (duplicate email)");
+                    } else if (choice.equals("9") && role.equals("admin")) {
+                        admin.menu(sc, id);
                     }
                 }
 
