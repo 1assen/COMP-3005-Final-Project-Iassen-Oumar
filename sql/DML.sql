@@ -64,14 +64,13 @@ INSERT INTO member (email, date_of_birth, gender, first_name, last_name, phone) 
 ('sarah.w@email.com',        '2000-07-15', 'Female', 'Sarah',   'Williams', '613-555-1004'),
 ('daniel.garcia@email.com',  '1998-11-02', 'Other',  'Daniel',  'Garcia',   '613-555-1005');
 
---goal_id has no identity so ids are typed in
-INSERT INTO fitness_goal (goal_id, member_id, goal_type, start_date, target_date, status, target_value) VALUES
-(1, 1, 'Target Weight (kg)', CURRENT_DATE - 60,  CURRENT_DATE + 60,  'active',   80.0),
-(2, 1, 'Body Fat %',         CURRENT_DATE - 200, CURRENT_DATE - 100, 'achieved', 18.0),
-(3, 2, 'Resting Heart Rate', CURRENT_DATE - 30,  CURRENT_DATE + 90,  'active',   60.0),
-(4, 3, 'Target Weight (kg)', CURRENT_DATE - 45,  CURRENT_DATE + 45,  'active',   75.0),
-(5, 4, 'Body Fat %',         CURRENT_DATE - 20,  CURRENT_DATE + 100, 'active',   22.0),
-(6, 5, 'Target Weight (kg)', CURRENT_DATE - 10,  CURRENT_DATE + 120, 'active',   70.0);
+INSERT INTO fitness_goal ( member_id, goal_type, start_date, target_date, status, target_value) VALUES
+(1, 'Target Weight (kg)', CURRENT_DATE - 60,  CURRENT_DATE + 60,  'active',   80.0),
+(1, 'Body Fat %',         CURRENT_DATE - 200, CURRENT_DATE - 100, 'achieved', 18.0),
+(2, 'Resting Heart Rate', CURRENT_DATE - 30,  CURRENT_DATE + 90,  'active',   60.0),
+(3, 'Target Weight (kg)', CURRENT_DATE - 45,  CURRENT_DATE + 45,  'active',   75.0),
+(4, 'Body Fat %',         CURRENT_DATE - 20,  CURRENT_DATE + 100, 'active',   22.0),
+(5, 'Target Weight (kg)', CURRENT_DATE - 10,  CURRENT_DATE + 120, 'active',   70.0);
 
 INSERT INTO health_entry (recorded_at, member_id, height, heart_rate, body_fat_pct, weight_kgs) VALUES
 (CURRENT_DATE - 60 + TIME '07:30', 1, 180, 72, 21.5, 86.5),
@@ -141,74 +140,4 @@ INSERT INTO payment (bill_id, amount, payment_method, payment_done, status) VALU
 (2,  40.00, 'debit_card',  TRUE, 'completed'),
 (4,  30.00, 'e_transfer',  TRUE, 'completed'),
 (4,  29.99, 'cash',        TRUE, 'completed');
-
---check row counts
-SELECT 'admin_staff' AS table_name, COUNT(*) FROM admin_staff
-UNION ALL SELECT 'trainer', COUNT(*) FROM trainer
-UNION ALL SELECT 'certification', COUNT(*) FROM certification
-UNION ALL SELECT 'trainer_availability', COUNT(*) FROM trainer_availability
-UNION ALL SELECT 'room', COUNT(*) FROM room
-UNION ALL SELECT 'equipment', COUNT(*) FROM equipment
-UNION ALL SELECT 'maintenance_log', COUNT(*) FROM maintenance_log
-UNION ALL SELECT 'member', COUNT(*) FROM member
-UNION ALL SELECT 'fitness_goal', COUNT(*) FROM fitness_goal
-UNION ALL SELECT 'health_entry', COUNT(*) FROM health_entry
-UNION ALL SELECT 'group_class', COUNT(*) FROM group_class
-UNION ALL SELECT 'registers_for', COUNT(*) FROM registers_for
-UNION ALL SELECT 'pt_session', COUNT(*) FROM pt_session
-UNION ALL SELECT 'bill', COUNT(*) FROM bill
-UNION ALL SELECT 'bill_line_item', COUNT(*) FROM bill_line_item
-UNION ALL SELECT 'payment', COUNT(*) FROM payment;
-
-
-
-
-
-
---RUNNING MANAGEMENT SYSTEM TESTS--
-
-
-
---test register trainer--
-
-SELECT * FROM trainer;
-DELETE FROM trainer WHERE email = 'test.trainer@fitclub.ca';
-SELECT * FROM trainer
-
---test register admin-
-SELECT * FROM admin_staff;
-DELETE FROM admin_staff WHERE email IN ('example.admin@fitclub.ca', 'test.admin@fitclub.ca');
-SELECT * FROM admin_staff;
-
---test register member--
-SELECT * FROM member;
-DELETE FROM member WHERE email IN ('example.member@email.com', 'test.member@email.com');
-SELECT * FROM member;
-
---test edit member--
-SELECT * FROM member;
-UPDATE member
-SET first_name = 'Daniel', last_name = 'Garcia', email = 'daniel.garcia@email.com',
-    phone = '613-555-1005', date_of_birth = '1998-11-02', gender = 'Other'
-WHERE member_id = 5;
-SELECT * FROM member;
-
---test health entry--
-SELECT * FROM health_entry;
-DELETE FROM health_entry WHERE heart_rate IN (98, 99);
-SELECT * FROM health_entry;
-
-
---test add fitness goal--
-SELECT * FROM fitness_goal;
-DELETE FROM fitness_goal WHERE goal_id IN (100, 101, 102);
-SELECT * FROM fitness_goal;
-
---test group cless registration
-SELECT * FROM registers_for;
-DELETE FROM registers_for WHERE registration_date = CURRENT_DATE;
-
---test pt session registration:--
-SELECT * FROM pt_session;
-DELETE FROM pt_session WHERE session_id IN (100, 101, 102, 103);
 
