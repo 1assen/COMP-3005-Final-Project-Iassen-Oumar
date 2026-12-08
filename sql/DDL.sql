@@ -156,3 +156,27 @@ AS bill_amount
 FROM bill LEFT JOIN bill_line_item 
 ON bill.bill_id = bill_line_item.bill_id 
 GROUP BY bill.bill_id;
+
+CREATE INDEX IF NOT EXISTS idx_pt_session_room_time
+ON pt_session (room_id, start_time);
+
+CREATE OR REPLACE FUNCTION check_room_conflict()
+RETURNS TRIGGER AS $$
+BEGIN
+    IF EXISTS (
+        SELECT 1 from pt_session s
+        WHERE s.room_id = NEW.room_id AND s.session_id <> NEW.session_id AND s.status <> 'cancelled' AND s.start_time < NEW.end_time AND NEW.start_time < s.end_time
+    ) OR EXISTS (
+        SELECT 1 FROM group_class g 
+        WHERE g.room_id = NEW.room_id AND g.class_status <> 'cancelled' AND g.start_time < NEW.end_time AND NEW.start_time < g.end_time
+    ) THEN
+        RAISE EXCEPTION 'Room % is already booked at that time', NEW.room_id;
+    END IF;
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS trg_room_conflict ON pt_session;
+CREATE TRIGGER trg_room_conflict
+BEFORE INSERT OR UPDATE ON pt_session
+FOR EACH ROW EXECUTE FUNCTION check_room_conflict();
