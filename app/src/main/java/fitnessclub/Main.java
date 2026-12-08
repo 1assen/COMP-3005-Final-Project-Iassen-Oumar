@@ -104,7 +104,11 @@ public class Main {
                         : "[FAIL] getAllMembers success");
 
             } else if (choice.equals("3") && role.equals("admin")) {
-                club.registerTrainer("Example", "Trainer", "example.trainer@fitclub.ca", "613-555-0298");
+                System.out.print("First name: "); String rf = sc.nextLine().trim();
+                System.out.print("Last name: "); String rl = sc.nextLine().trim();
+                System.out.print("Email: "); String re = sc.nextLine().trim();
+                System.out.print("Phone :"); String rp = sc.nextLine().trim();
+                club.registerTrainer(rf, rl, re, rp);
             
             } else if (choice.equals("4") && role.equals("admin")) {
                 original = System.out;
@@ -123,7 +127,11 @@ public class Main {
                         ? "[PASS] registerTrainer failure (duplicate email)" : "[FAIL] registerTrainer failure (duplicate email)");
 
                 } else if (choice.equals("5") && role.equals("admin")) {
-                    club.registerAdmin("Example", "Admin", "example.admin@fitclub.ca", "613-555-0098");
+                  System.out.print("First name: "); String rf = sc.nextLine().trim();
+                System.out.print("Last name: "); String rl = sc.nextLine().trim();
+                System.out.print("Email: "); String re = sc.nextLine().trim();
+                System.out.print("Phone :"); String rp = sc.nextLine().trim();
+                club.registerAdmin(rf, rl, re, rp);  
                 } else if (choice.equals("6") && role.equals("admin")) {
                     original = System.out;
                     buf = new ByteArrayOutputStream();
@@ -141,7 +149,13 @@ public class Main {
                             ? "[PASS] registerAdmin failure (duplicate email)" : "[FAIL] registerAdmin failure (duplicate email)");
 
                     } else if (choice.equals("7") && role.equals("admin")) {
-                    club.registerMember("Example", "Member", "example.member@email.com", "613-555-0097", "1999-01-01", "Other");
+                    System.out.print("First name: "); String rf = sc.nextLine().trim();
+                System.out.print("Last name: "); String rl = sc.nextLine().trim();
+                System.out.print("Email: "); String re = sc.nextLine().trim();
+                System.out.print("Phone :"); String rp = sc.nextLine().trim();
+                System.out.print("Date of Birth (YYYY_MM_DD):"); String rd = sc.nextLine().trim();
+                System.out.print("Gender: "); String rg = sc.nextLine().trim();
+                club.registerMember(rf, rl, re, rp, rd, rg);
                     } else if (choice.equals("8") && role.equals("admin")) {
                         original = System.out;
                         buf = new ByteArrayOutputStream();
@@ -194,7 +208,17 @@ public class Main {
 
 
                     } else if (choice.equals("1") && role.equals("member")) {
-                        club.editMember(5, "Edited", "Member", "edited.member@email.com", "613-555-0095", java.sql.Date.valueOf("1999-01-01"), "Other");
+                        System.out.print("New first name: "); String fn = sc.nextLine().trim();
+                        System.out.print("New last name: "); String ln = sc.nextLine().trim();
+                        System.out.print("New email: "); String em = sc.nextLine().trim();
+                        System.out.print("New phone: "); String ph = sc.nextLine().trim();
+                        System.out.print("New date if birth (YYYY-MM-DD): "); String dob = sc.nextLine().trim();
+                        System.out.print("New gender: "); String gd = sc.nextLine().trim();
+                        try {
+                            club.editMember(id, fn, ln, em, ph, java.sql.Date.valueOf(dob), gd);
+                        } catch (IllegalArgumentException e) {
+                            System.out.println("Invalaid date format. Use YYYY-MM-DD.");
+                        }
                     } else if (choice.equals("2") && role.equals("member")) {
                         original = System.out;
                         buf = new ByteArrayOutputStream();
@@ -212,7 +236,15 @@ public class Main {
                             ? "[PASS] editMember failure (member not found)" : "[FAIL] editMember failure (member not found)");
                         
                     } else if (choice.equals("3") && role.equals("member")) {
-                        club.healthEntry(new java.sql.Timestamp(System.currentTimeMillis()), id, 165, 61.0, 23.0, 98);
+                        try {
+                            System.out.print("Height (cm): "); double h = Double.parseDouble(sc.nextLine().trim());
+                            System.out.print("Weight (kg): "); double w = Double.parseDouble(sc.nextLine().trim());
+                            System.out.print("Body fat %: "); double bf = Double.parseDouble(sc.nextLine().trim());
+                            System.out.print("Heart rate (bpm): "); int hr = Integer.parseInt(sc.nextLine().trim());
+                            club.healthEntry(new java.sql.Timestamp(System.currentTimeMillis()), id, h, w, bf, hr);
+                        } catch (NumberFormatException e) {
+                            System.out.println("Invalid Number enterred.");
+                        }
                     } else if (choice.equals("4") && role.equals("member")) {
                         original = System.out;
                         buf = new ByteArrayOutputStream();
@@ -249,7 +281,16 @@ public class Main {
                                 ? "[PASS] health_history failure (member has no entries)" : "[FAIL] health_history failure (member has no entries)");
 
                     } else if (choice.equals("7") && role.equals("member")) {
-                        club.add_fitness_goal(100, id, "Target Weight (kg)", java.sql.Date.valueOf("2026-01-01"), java.sql.Date.valueOf("2026-12-31"), "active", 70f);
+                        try {
+                            System.out.print("Goal ID (new, unused number e.g. 100): "); int gid = Integer.parseInt(sc.nextLine().trim());
+                            System.out.print("Goal type (e.g. Target Weight (kg)): "); String gt = sc.nextLine().trim();
+                            System.out.print("Start date (YYYY-MM-DD): "); java.sql.Date sd = java.sql.Date.valueOf(sc.nextLine().trim());
+                            System.out.print("Target date (YYYY-MM-DD): "); java.sql.Date td = java.sql.Date.valueOf(sc.nextLine().trim());
+                            System.out.print("Target value: "); float tv = Float.parseFloat(sc.nextLine().trim());
+                            club.add_fitness_goal(gid, id, gt, sd, td, "active", tv);
+                        } catch (IllegalArgumentException e) {
+                            System.out.println("Invalid input. Numbers must ne numbers and dates YYYY=MM-DD.");
+                        }
                     } else if (choice.equals("8") && role.equals("member")) {
                         original = System.out;
                         buf = new ByteArrayOutputStream();
@@ -286,7 +327,12 @@ public class Main {
 
 
                     } else if (choice.equals("11") && role.equals("member")) {
-                        club.group_class_registration(id, 1);
+                        try {
+                            System.out.print("Class ID to register for: "); int cid = Integer.parseInt(sc.nextLine().trim());
+                            club.group_class_registration(id, cid);
+                        } catch (NumberFormatException e) {
+                            System.out.println("Invalid class ID.");
+                        }
                     } else if (choice.equals("12") && role.equals("member")) {
                         original = System.out;
                         buf = new ByteArrayOutputStream();
@@ -315,8 +361,17 @@ public class Main {
                                 
                                 
                     } else if (choice.equals("13") && role.equals("member")) {
-                        club.pt_session_registration(id, 1, 3, java.sql.Date.valueOf("2030-01-01"),
-                                Timestamp.valueOf("2030-01-01 11:00:00"), Timestamp.valueOf("2030-01-01 12:00:00"), 103);
+                        try {
+                            System.out.print("Session ID (new, unused number: "); int sid = Integer.parseInt(sc.nextLine().trim());
+                            System.out.print("Trainer ID: "); int tid = Integer.parseInt(sc.nextLine().trim());
+                            System.out.print("Room ID: "); int rid = Integer.parseInt(sc.nextLine().trim());
+                            System.out.print("Date (YYYY-MM-DD): "); String d = sc.nextLine().trim();
+                            System.out.print("Start time (HH:MM): "); String st = sc.nextLine().trim();
+                            System.out.print("End time (HH:MM): "); String et = sc.nextLine().trim();
+                            club.pt_session_registration(id, tid, rid, java.sql.Date.valueOf(d), Timestamp.valueOf(d + " " + st + ":00"), Timestamp.valueOf(d + " " + et + ":00"), sid);
+                        } catch (IllegalArgumentException e) {
+                            System.out.println("Invalid input. Use numbers for IDs, YYYY-MM-DD for the data and HH:MM for time.");
+                        }
                     } else if (choice.equals("14") && role.equals("member")) {
                         original = System.out;
                         buf = new ByteArrayOutputStream();
