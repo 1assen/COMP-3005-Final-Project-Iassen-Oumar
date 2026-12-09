@@ -5,7 +5,7 @@ A command-line application, built on PostgreSQL, for managing a health and fitne
 **Demo video:** https://youtu.be/16XEYi5FZgM
 
 ## Group members
-- Iassen Pelev ()
+- Iassen Pelev 101275052
 - Oumar Hassen 101320909
 - Esra Abdulwahab 101300838
 
