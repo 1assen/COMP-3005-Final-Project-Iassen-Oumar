@@ -6,8 +6,8 @@ A command-line application, built on PostgreSQL, for managing a health and fitne
 
 ## Group members
 - Iassen Pelev ()
-- Oumar Hassen (101320909)
-- Esra ()
+- Oumar Hassen 101320909
+- Esra Abdulwahab 101300838
 
 ## Project structure
 ```
